@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>StudyScore — калькулятор GPA, процентов, РК и итоговой оценки</title>
+  <meta name="description" content="StudyScore — бесплатный калькулятор успеваемости студента: GPA (5, 4, ECTS, 100), проценты, рубежный контроль, итоговая оценка и расчёт баллов на экзамене. Работает офлайн, данные только в вашем браузере.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#FAFAFB">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon.svg">
+
+  <script>
+    (function () {
+      try {
+        var s = JSON.parse(localStorage.getItem('sc.theme'));
+        var t = (s === 'light' || s === 'dark') ? s
+              : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', t);
+        var m = document.querySelector('meta[name="theme-color"]');
+        if (m) m.setAttribute('content', t === 'dark' ? '#0A0A0D' : '#FAFAFB');
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body id="top">
+  <a class="skip-link" href="#main">Перейти к содержимому</a>
+
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="i-cap" viewBox="0 0 24 24"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></symbol>
+    <symbol id="i-percent" viewBox="0 0 24 24"><line x1="19" x2="5" y1="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></symbol>
+    <symbol id="i-bug" viewBox="0 0 24 24"><path d="m8 2 1.88 1.88"/><path d="M14.12 3.88 16 2"/><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9"/><path d="M6.53 9C4.6 8.8 3 7.1 3 5"/><path d="M6 13H2"/><path d="M3 21c0-2.1 1.7-3.9 3.8-4"/><path d="M20.97 5c0 2.1-1.6 3.8-3.5 4"/><path d="M22 13h-4"/><path d="M17.2 17c2.1.1 3.8 1.9 3.8 4"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-zap" viewBox="0 0 24 24"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+  </svg>
+
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="brand" href="#top" aria-label="StudyScore — наверх">
+        <span class="brand__mark"><svg class="icon" aria-hidden="true"><use href="#i-cap"/></svg></span>
+        <span class="brand__name">StudyScore</span>
+      </a>
+      <nav class="nav" aria-label="Основная навигация">
+        <a class="nav__link" href="#calculators">Калькуляторы</a>
+        <a class="nav__link" href="#faq">FAQ</a>
+        <a class="nav__link" href="#" data-gh="repo" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+      <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Переключить тему">
+        <svg class="icon i-moon" aria-hidden="true"><use href="#i-moon"/></svg>
+        <svg class="icon i-sun" aria-hidden="true"><use href="#i-sun"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <noscript><p class="container" style="padding-block:16px">Для работы калькулятора нужен включённый JavaScript.</p></noscript>
+
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="container hero__inner">
+      <div class="hero__copy">
+        <p class="eyebrow"><span class="eyebrow__dot" aria-hidden="true"></span>Бесплатно · без регистрации · офлайн</p>
+        <h1 class="hero__title" id="hero-title">Успеваемость под контролем: <span class="text-gradient">от GPA до экзамена</span></h1>
+        <p class="hero__lead">Четыре калькулятора в одном месте — GPA, проценты, рубежный контроль и итоговая оценка. Узнайте, сколько баллов нужно на экзамене, за пару секунд.</p>
+        <div class="hero__actions">
+          <a class="btn btn--primary btn--lg" href="#calculators">Начать расчёт <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <button class="btn btn--secondary btn--lg" type="button" data-open-modal="modal-help">Как пользоваться</button>
+        </div>
+        <ul class="trust">
+          <li><svg class="icon icon--sm" aria-hidden="true"><use href="#i-shield"/></svg>Данные только в браузере</li>
+          <li><svg class="icon icon--sm" aria-hidden="true"><use href="#i-zap"/></svg>Пересчёт в реальном времени</li>
+        </ul>
+      </div>
+
+      <div class="hero__visual" aria-hidden="true">
+        <div class="preview">
+          <div class="preview__head"><span>Итоговая оценка</span><span class="badge" data-tone="success">B+</span></div>
+          <div class="preview__value">87.4</div>
+          <div class="preview__row"><span>РК · 40%</span><b>82</b></div>
+          <div class="progress progress--sm" data-tone="info"><div class="progress__bar" style="--p:.82"></div></div>
+          <div class="preview__row"><span>Экзамен · 60%</span><b>91</b></div>
+          <div class="progress progress--sm" data-tone="success"><div class="progress__bar" style="--p:.91"></div></div>
+          <div class="preview__foot">GPA 3.72 · 24 кредита</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main id="main">
+    <section class="section" id="calculators" aria-labelledby="calc-title">
+      <div class="container">
+        <div class="section__head">
+          <div>
+            <h2 class="h2" id="calc-title">Калькуляторы</h2>
+            <p class="muted">Результат пересчитывается сразу при вводе. Данные сохраняются автоматически.</p>
+          </div>
+          <div class="toolbar" role="toolbar" aria-label="Действия с данными">
+            <button class="btn btn--ghost btn--reset" id="btn-reset" type="button" title="Сбросить текущий калькулятор"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg>Сбросить</button>
+            <button class="btn btn--secondary" id="btn-save" type="button"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg>Сохранить</button>
+            <button class="btn btn--secondary" id="btn-export" type="button"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Экспорт</button>
+            <button class="btn btn--secondary" id="btn-import" type="button"><svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg>Импорт</button>
+            <input type="file" id="file-import" accept="application/json,.json" hidden>
+          </div>
+        </div>
+
+        <div class="tabs" role="tablist" aria-label="Калькуляторы">
+          <button class="tab" role="tab" id="tab-gpa" data-tab="gpa" aria-controls="panel-gpa" aria-selected="true" type="button">
+            <span class="tab__icon"><svg class="icon" aria-hidden="true"><use href="#i-cap"/></svg></span>
+            <span class="tab__text"><span class="tab__title">GPA</span><span class="tab__desc">Средний балл</span></span>
+          </button>
+          <button class="tab" role="tab" id="tab-pct" data-tab="pct" aria-controls="panel-pct" aria-selected="false" tabindex="-1" type="button">
+            <span class="tab__icon"><svg class="icon" aria-hidden="true"><use href="#i-percent"/></svg></span>
+            <span class="tab__text"><span class="tab__title">Проценты</span><span class="tab__desc">Набрано / максимум</span></span>
+          </button>
+          <button class="tab" role="tab" id="tab-rk" data-tab="rk" aria-controls="panel-rk" aria-selected="false" tabindex="-1" type="button">
+            <span class="tab__icon"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg></span>
+            <span class="tab__text"><span class="tab__title">РК</span><span class="tab__desc">Рубежный контроль</span></span>
+          </button>
+          <button class="tab" role="tab" id="tab-final" data-tab="final" aria-controls="panel-final" aria-selected="false" tabindex="-1" type="button">
+            <span class="tab__icon"><svg class="icon" aria-hidden="true"><use href="#i-target"/></svg></span>
+            <span class="tab__text"><span class="tab__title">Итоговая</span><span class="tab__desc">РК + экзамен</span></span>
+          </button>
+        </div>
+
+        <div class="panel" role="tabpanel" id="panel-gpa" data-panel="gpa" aria-labelledby="tab-gpa" tabindex="0">
+          <div class="panel__grid">
+            <div class="card">
+              <div class="card__head">
+                <h3 class="h3">Средний балл (GPA)</h3>
+                <p class="muted">GPA = Σ(балл × кредиты) / Σ(кредиты)</p>
+              </div>
+              <div class="field">
+                <span class="label" id="gpa-scale-label">Шкала оценок</span>
+                <div class="segmented" role="radiogroup" aria-labelledby="gpa-scale-label">
+                  <label class="segmented__item"><input type="radio" name="gpa-scale" value="5" checked><span>5.0</span></label>
+                  <label class="segmented__item"><input type="radio" name="gpa-scale" value="4"><span>4.0</span></label>
+                  <label class="segmented__item"><input type="radio" name="gpa-scale" value="ects"><span>ECTS</span></label>
+                  <label class="segmented__item"><input type="radio" name="gpa-scale" value="100"><span>100</span></label>
+                </div>
+                <p class="field-msg">Баллы в строках вводятся в выбранной шкале.</p>
+              </div>
+
+              <div class="rows-head rows-head--gpa" aria-hidden="true"><span>Предмет</span><span>Балл</span><span>Кредиты</span><span></span></div>
+              <ul class="rows rows--gpa" id="gpa-rows"></ul>
+              <div class="empty" id="gpa-empty" hidden>
+                <span class="empty__icon"><svg class="icon" aria-hidden="true"><use href="#i-cap"/></svg></span>
+                <p class="empty__title">Предметов пока нет</p>
+                <p class="muted">Добавьте первый предмет, чтобы увидеть GPA.</p>
+              </div>
+              <div class="card__foot">
+                <button class="btn btn--secondary" id="gpa-add" type="button"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Добавить предмет</button>
+              </div>
+            </div>
+
+            <aside class="card result" id="gpa-result" data-tone="neutral" aria-label="Результат: GPA">
+              <div class="result__top"><p class="eyebrow-sm">Ваш GPA</p><span class="badge" data-out="badge">Нет данных</span></div>
+              <p class="result__value" data-out="value">—</p>
+              <p class="result__sub" data-out="sub">Добавьте предметы и баллы</p>
+              <div class="progress" role="progressbar" aria-label="GPA от максимума" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-out="progress"><div class="progress__bar" data-out="bar"></div></div>
+              <div class="progress__legend"><span>0</span><span data-out="max">5.0</span></div>
+              <p class="formula" data-out="formula">Σ(балл × кредиты) / Σ(кредиты)</p>
+              <dl class="stats">
+                <div><dt>Предметов</dt><dd data-out="s1">0</dd></div>
+                <div><dt>Кредитов</dt><dd data-out="s2">0</dd></div>
+                <div><dt>Σ балл×кр.</dt><dd data-out="s3">0</dd></div>
+              </dl>
+            </aside>
+          </div>
+        </div>
+
+        <div class="panel" role="tabpanel" id="panel-pct" data-panel="pct" aria-labelledby="tab-pct" tabindex="0" hidden>
+          <div class="panel__grid">
+            <div class="card">
+              <div class="card__head">
+                <h3 class="h3">Проценты</h3>
+                <p class="muted">Процент = набрано / максимум × 100</p>
+              </div>
+              <div class="rows-head rows-head--pct" aria-hidden="true"><span>Задание</span><span>Набрано</span><span>Максимум</span><span>Итог</span><span></span></div>
+              <ul class="rows rows--pct" id="pct-rows"></ul>
+              <div class="empty" id="pct-empty" hidden>
+                <span class="empty__icon"><svg class="icon" aria-hidden="true"><use href="#i-percent"/></svg></span>
+                <p class="empty__title">Заданий пока нет</p>
+                <p class="muted">Добавьте работу, тест или экзамен — посчитаем общий процент.</p>
+              </div>
+              <div class="card__foot">
+                <button class="btn btn--secondary" id="pct-add" type="button"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Добавить задание</button>
+              </div>
+            </div>
+
+            <aside class="card result" id="pct-result" data-tone="neutral" aria-label="Результат: проценты">
+              <div class="result__top"><p class="eyebrow-sm">Общий процент</p><span class="badge" data-out="badge">Нет данных</span></div>
+              <p class="result__value" data-out="value">—</p>
+              <p class="result__sub" data-out="sub">Введите набранные и максимальные баллы</p>
+              <div class="progress" role="progressbar" aria-label="Процент выполнения" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-out="progress"><div class="progress__bar" data-out="bar"></div></div>
+              <div class="progress__legend"><span>0%</span><span>100%</span></div>
+              <p class="formula" data-out="formula">набрано / максимум × 100</p>
+              <dl class="stats">
+                <div><dt>Набрано</dt><dd data-out="s1">0</dd></div>
+                <div><dt>Максимум</dt><dd data-out="s2">0</dd></div>
+                <div><dt>Заданий</dt><dd data-out="s3">0</dd></div>
+              </dl>
+            </aside>
+          </div>
+        </div>
+
+        <div class="panel" role="tabpanel" id="panel-rk" data-panel="rk" aria-labelledby="tab-rk" tabindex="0" hidden>
+          <div class="panel__grid">
+            <div class="card">
+              <div class="card__head">
+                <h3 class="h3">Рубежный контроль (РК)</h3>
+                <p class="muted">РК = Текущий × вес₁ + Рубежный × вес₂</p>
+              </div>
+              <div class="form-grid">
+                <div class="field">
+                  <label class="label" for="rk-current">Текущий контроль</label>
+                  <div class="input-wrap" data-suffix="/ 100"><input class="input" id="rk-current" inputmode="decimal" autocomplete="off" placeholder="0" aria-describedby="rk-current-msg"></div>
+                  <p class="field-msg" id="rk-current-msg">Баллы от 0 до 100</p>
+                </div>
+                <div class="field">
+                  <label class="label" for="rk-boundary">Рубежный контроль</label>
+                  <div class="input-wrap" data-suffix="/ 100"><input class="input" id="rk-boundary" inputmode="decimal" autocomplete="off" placeholder="0" aria-describedby="rk-boundary-msg"></div>
+                  <p class="field-msg" id="rk-boundary-msg">Баллы от 0 до 100</p>
+                </div>
+                <div class="field span-2">
+                  <label class="label" for="rk-weight">Вес текущего контроля</label>
+                  <input class="range" id="rk-weight" type="range" min="0" max="100" step="5" value="50" aria-describedby="rk-weights-msg">
+                </div>
+                <div class="field">
+                  <label class="label" for="rk-w1">Вес текущего</label>
+                  <div class="input-wrap" data-suffix="%"><input class="input" id="rk-w1" inputmode="decimal" autocomplete="off" value="50" aria-describedby="rk-weights-msg"></div>
+                </div>
+                <div class="field">
+                  <label class="label" for="rk-w2">Вес рубежного</label>
+                  <div class="input-wrap" data-suffix="%"><input class="input" id="rk-w2" inputmode="decimal" value="50" readonly aria-describedby="rk-weights-msg"></div>
+                </div>
+                <p class="field-msg span-2" id="rk-weights-msg">Веса в сумме дают 100% — второй пересчитывается сам.</p>
+              </div>
+            </div>
+
+            <aside class="card result" id="rk-result" data-tone="neutral" aria-label="Результат: РК">
+              <div class="result__top"><p class="eyebrow-sm">Баллы за РК</p><span class="badge" data-out="badge">Нет данных</span></div>
+              <p class="result__value" data-out="value">—</p>
+              <p class="result__sub" data-out="sub">Введите оба балла</p>
+              <div class="progress" role="progressbar" aria-label="РК из 100" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-out="progress"><div class="progress__bar" data-out="bar"></div></div>
+              <div class="progress__legend"><span>0</span><span>100</span></div>
+              <p class="formula" data-out="formula">Текущий × вес₁ + Рубежный × вес₂</p>
+              <dl class="stats">
+                <div><dt>Вклад текущ.</dt><dd data-out="s1">0</dd></div>
+                <div><dt>Вклад рубеж.</dt><dd data-out="s2">0</dd></div>
+                <div><dt>Веса</dt><dd data-out="s3">50 / 50</dd></div>
+              </dl>
+              <button class="btn btn--primary btn--block" id="rk-to-final" type="button">Передать в итоговую <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+            </aside>
+          </div>
+        </div>
+
+        <div class="panel" role="tabpanel" id="panel-final" data-panel="final" aria-labelledby="tab-final" tabindex="0" hidden>
+          <div class="panel__grid">
+            <div class="card">
+              <div class="card__head">
+                <h3 class="h3">Итоговая оценка</h3>
+                <p class="muted">Итог = РК × w₁ + Экзамен × w₂</p>
+              </div>
+              <div class="form-grid">
+                <div class="field">
+                  <div class="label-row">
+                    <label class="label" for="fin-rk">Баллы за РК</label>
+                    <button class="btn btn--ghost btn--sm" id="fin-pull-rk" type="button">Из РК</button>
+                  </div>
+                  <div class="input-wrap" data-suffix="/ 100"><input class="input" id="fin-rk" inputmode="decimal" autocomplete="off" placeholder="0" aria-describedby="fin-rk-msg"></div>
+                  <p class="field-msg" id="fin-rk-msg">Баллы от 0 до 100</p>
+                </div>
+                <div class="field">
+                  <label class="label" for="fin-exam">Баллы за экзамен</label>
+                  <div class="input-wrap" data-suffix="/ 100"><input class="input" id="fin-exam" inputmode="decimal" autocomplete="off" placeholder="0" aria-describedby="fin-exam-msg"></div>
+                  <p class="field-msg" id="fin-exam-msg">Оставьте пустым, если экзамен впереди</p>
+                </div>
+                <div class="field span-2">
+                  <span class="label" id="fin-preset-label">Соотношение РК / экзамен</span>
+                  <div class="segmented" role="radiogroup" aria-labelledby="fin-preset-label">
+                    <label class="segmented__item"><input type="radio" name="fin-preset" value="30-70"><span>30 / 70</span></label>
+                    <label class="segmented__item"><input type="radio" name="fin-preset" value="40-60" checked><span>40 / 60</span></label>
+                    <label class="segmented__item"><input type="radio" name="fin-preset" value="50-50"><span>50 / 50</span></label>
+                    <label class="segmented__item"><input type="radio" name="fin-preset" value="custom"><span>Своё</span></label>
+                  </div>
+                </div>
+                <div class="field">
+                  <label class="label" for="fin-w1">Вес РК</label>
+                  <div class="input-wrap" data-suffix="%"><input class="input" id="fin-w1" inputmode="decimal" value="40" disabled aria-describedby="fin-w-msg"></div>
+                </div>
+                <div class="field">
+                  <label class="label" for="fin-w2">Вес экзамена</label>
+                  <div class="input-wrap" data-suffix="%"><input class="input" id="fin-w2" inputmode="decimal" value="60" readonly aria-describedby="fin-w-msg"></div>
+                </div>
+                <p class="field-msg span-2" id="fin-w-msg">Вес РК можно менять вручную при выборе «Своё».</p>
+              </div>
+            </div>
+
+            <aside class="card result" id="fin-result" data-tone="neutral" aria-label="Результат: итоговая оценка">
+              <div class="result__top"><p class="eyebrow-sm">Итоговая оценка</p><span class="badge" data-out="badge">Нет данных</span></div>
+              <p class="result__value" data-out="value">—</p>
+              <p class="result__sub" data-out="sub">Введите РК и баллы за экзамен</p>
+              <div class="progress" role="progressbar" aria-label="Итог из 100" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-out="progress"><div class="progress__bar" data-out="bar"></div></div>
+              <div class="progress__legend"><span>0</span><span>100</span></div>
+              <p class="formula" data-out="formula">РК × w₁ + Экзамен × w₂</p>
+              <dl class="stats">
+                <div><dt>Вклад РК</dt><dd data-out="s1">0</dd></div>
+                <div><dt>Вклад экз.</dt><dd data-out="s2">0</dd></div>
+                <div><dt>Веса</dt><dd data-out="s3">40 / 60</dd></div>
+              </dl>
+            </aside>
+          </div>
+
+          <section class="card goal" id="fin-goal" data-tone="neutral" aria-labelledby="goal-title">
+            <div class="goal__form">
+              <h3 class="h3" id="goal-title">Сколько нужно на экзамене?</h3>
+              <p class="muted">Укажите желаемый итог — посчитаем минимальный балл за экзамен при текущем РК.</p>
+              <div class="field">
+                <label class="label" for="fin-target">Желаемая итоговая оценка</label>
+                <div class="input-wrap" data-suffix="/ 100"><input class="input" id="fin-target" inputmode="decimal" autocomplete="off" placeholder="Например, 85" aria-describedby="fin-target-msg"></div>
+                <p class="field-msg" id="fin-target-msg">Баллы от 0 до 100</p>
+              </div>
+              <div class="chips" role="group" aria-label="Быстрый выбор цели">
+                <button class="chip" type="button" data-target="50">50 · зачёт</button>
+                <button class="chip" type="button" data-target="70">70</button>
+                <button class="chip" type="button" data-target="90">90</button>
+                <button class="chip" type="button" data-target="95">95 · отлично</button>
+              </div>
+            </div>
+            <div class="goal__out" aria-live="polite">
+              <div class="result__top"><p class="eyebrow-sm">Нужно на экзамене</p><span class="badge" data-out="badge">Нет данных</span></div>
+              <p class="result__value" data-out="value">—</p>
+              <div class="progress" role="progressbar" aria-label="Нужный балл на экзамене" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-out="progress"><div class="progress__bar" data-out="bar"></div></div>
+              <p class="goal__text" data-out="text">Введите РК и желаемый итог.</p>
+              <p class="formula" data-out="formula">Экзамен = (Цель − РК × w₁) / w₂</p>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--faq" id="faq" aria-labelledby="faq-title">
+      <div class="container container--narrow">
+        <h2 class="h2" id="faq-title">Частые вопросы</h2>
+        <div class="faq">
+          <div class="faq__item">
+            <h3 class="faq__h"><button class="faq__q" type="button" id="faq-btn-1" aria-expanded="false" aria-controls="faq-1"><span>Как считается GPA?</span><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button></h3>
+            <div class="faq__a" id="faq-1" role="region" aria-labelledby="faq-btn-1"><div class="faq__a-inner"><p>Каждый балл умножается на кредиты предмета, результаты складываются и делятся на сумму кредитов: GPA = Σ(балл × кредиты) / Σ(кредиты). Предметы с большим числом кредитов влияют на средний балл сильнее.</p></div></div>
+          </div>
+          <div class="faq__item">
+            <h3 class="faq__h"><button class="faq__q" type="button" id="faq-btn-2" aria-expanded="false" aria-controls="faq-2"><span>Чем отличаются шкалы 5, 4, ECTS и 100?</span><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button></h3>
+            <div class="faq__a" id="faq-2" role="region" aria-labelledby="faq-btn-2"><div class="faq__a-inner"><p>Меняется только диапазон оценок: 0–5, 0–4, буквы A–F (для расчёта переводятся в баллы шкалы 4.0) или 0–100. Результат показывается в той же шкале, в которой вы вводили баллы.</p></div></div>
+          </div>
+          <div class="faq__item">
+            <h3 class="faq__h"><button class="faq__q" type="button" id="faq-btn-3" aria-expanded="false" aria-controls="faq-3"><span>Как работают веса рубежного контроля?</span><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button></h3>
+            <div class="faq__a" id="faq-3" role="region" aria-labelledby="faq-btn-3"><div class="faq__a-inner"><p>РК = Текущий × вес₁ + Рубежный × вес₂. Веса задаются в процентах и в сумме дают 100: меняете один — второй пересчитывается автоматически.</p></div></div>
+          </div>
+          <div class="faq__item">
+            <h3 class="faq__h"><button class="faq__q" type="button" id="faq-btn-4" aria-expanded="false" aria-controls="faq-4"><span>Как найти минимальный балл на экзамене?</span><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button></h3>
+            <div class="faq__a" id="faq-4" role="region" aria-labelledby="faq-btn-4"><div class="faq__a-inner"><p>Из формулы итога: Экзамен = (Цель − РК × w₁) / w₂. Если получилось больше 100 — цель недостижима при текущем РК. Если 0 или меньше — нужный итог уже гарантирован.</p></div></div>
+          </div>
+          <div class="faq__item">
+            <h3 class="faq__h"><button class="faq__q" type="button" id="faq-btn-5" aria-expanded="false" aria-controls="faq-5"><span>Где хранятся мои данные?</span><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button></h3>
+            <div class="faq__a" id="faq-5" role="region" aria-labelledby="faq-btn-5"><div class="faq__a-inner"><p>Только в localStorage вашего браузера. Ничего не отправляется на сервер, аккаунт не нужен. Если очистить данные сайта в браузере, сохранения тоже удалятся — сделайте экспорт, чтобы подстраховаться.</p></div></div>
+          </div>
+          <div class="faq__item">
+            <h3 class="faq__h"><button class="faq__q" type="button" id="faq-btn-6" aria-expanded="false" aria-controls="faq-6"><span>Как перенести данные на другое устройство?</span><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button></h3>
+            <div class="faq__a" id="faq-6" role="region" aria-labelledby="faq-btn-6"><div class="faq__a-inner"><p>Нажмите «Экспорт» — скачается JSON-файл. На другом устройстве откройте калькулятор и нажмите «Импорт», выбрав этот файл.</p></div></div>
+          </div>
+          <div class="faq__item">
+            <h3 class="faq__h"><button class="faq__q" type="button" id="faq-btn-7" aria-expanded="false" aria-controls="faq-7"><span>Работает ли без интернета?</span><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button></h3>
+            <div class="faq__a" id="faq-7" role="region" aria-labelledby="faq-btn-7"><div class="faq__a-inner"><p>Да. После первого открытия приложение кэшируется (PWA). Его можно установить на экран телефона или компьютера через меню браузера.</p></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer__inner">
+      <div class="footer__brand">
+        <a class="brand" href="#top"><span class="brand__mark"><svg class="icon" aria-hidden="true"><use href="#i-cap"/></svg></span><span class="brand__name">StudyScore</span></a>
+        <p class="footer__privacy"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-shield"/></svg>Данные хранятся только в вашем браузере</p>
+      </div>
+      <ul class="footer__links">
+        <li><a href="#" data-gh="repo" target="_blank" rel="noopener noreferrer"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-github"/></svg>GitHub</a></li>
+        <li><a href="#" data-gh="license" target="_blank" rel="noopener noreferrer">Лицензия MIT</a></li>
+        <li><button class="link-btn" type="button" data-open-modal="modal-about">О проекте</button></li>
+        <li><button class="link-btn" type="button" data-open-modal="modal-help">Как пользоваться</button></li>
+        <li><a href="tel:+77075694486">Поддержка: +7 707 569 4486</a></li>
+        <li><a href="mailto:stydyscorekzz@gmail.com">stydyscorekzz@gmail.com</a></li>
+        <li><a href="#" data-gh="issues" target="_blank" rel="noopener noreferrer"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-bug"/></svg>Нашли баг?</a></li>
+      </ul>
+      <p class="footer__meta">v<span data-app-version>1.0.0</span> · © 2026 · MIT</p>
+    </div>
+  </footer>
+
+  <div class="fab">
+    <a class="fab__bug" href="mailto:stydyscorekzz@gmail.com"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-info"/></svg>Поддержка</a>
+    <button class="fab__btn" id="fab-help" type="button" data-open-modal="modal-help" aria-label="Как пользоваться">?</button>
+  </div>
+
+  <div class="live-bar" id="live-bar" data-tone="neutral" aria-hidden="true">
+    <span class="live-bar__label" id="live-label">GPA</span>
+    <strong class="live-bar__value" id="live-value">—</strong>
+    <span class="badge" id="live-badge">Нет данных</span>
+  </div>
+
+  <dialog class="modal" id="modal-help" aria-labelledby="modal-help-title">
+    <div class="modal__panel">
+      <header class="modal__head">
+        <h2 class="h3" id="modal-help-title">Как пользоваться</h2>
+        <button class="icon-btn" type="button" data-close-modal aria-label="Закрыть"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+      </header>
+      <div class="modal__body">
+        <ol class="steps">
+          <li><b>Выберите калькулятор</b> во вкладках: GPA, проценты, РК или итоговая. Между вкладками можно ходить стрелками ← →.</li>
+          <li><b>Введите данные.</b> Результат, прогресс-бар и цвет обновляются мгновенно. Десятичные можно писать с точкой или запятой.</li>
+          <li><b>Данные сохраняются автоматически.</b> Кнопка «Сохранить» делает это принудительно, «Сбросить» очищает текущий калькулятор (можно отменить).</li>
+          <li><b>Экспорт / Импорт</b> — перенос данных между устройствами через JSON-файл.</li>
+          <li><b>«Сколько нужно на экзамене?»</b> — во вкладке «Итоговая» введите РК и цель, получите минимальный балл.</li>
+        </ol>
+        <p class="muted">Подсказка: результат РК можно одной кнопкой передать в итоговую оценку.</p>
+        <p class="muted">Нужна помощь? Пишите: <a href="tel:+77075694486" style="color:var(--accent-text)">+7 707 569 4486</a> или на <a href="mailto:stydyscorekzz@gmail.com" style="color:var(--accent-text)">stydyscorekzz@gmail.com</a>.</p>
+      </div>
+      <footer class="modal__foot">
+        <a class="btn btn--ghost" href="mailto:stydyscorekzz@gmail.com"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>Поддержка</a>
+        <button class="btn btn--primary" type="button" data-close-modal>Понятно</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <dialog class="modal" id="modal-about" aria-labelledby="modal-about-title">
+    <div class="modal__panel">
+      <header class="modal__head">
+        <h2 class="h3" id="modal-about-title">О проекте</h2>
+        <button class="icon-btn" type="button" data-close-modal aria-label="Закрыть"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+      </header>
+      <div class="modal__body">
+        <p>StudyScore — небольшое открытое приложение для студентов. Всё считается прямо в браузере: без серверов, аккаунтов и аналитики.</p>
+        <dl class="about">
+          <div><dt>Версия</dt><dd>v<span data-app-version>1.0.0</span></dd></div>
+          <div><dt>Лицензия</dt><dd>MIT</dd></div>
+          <div><dt>Технологии</dt><dd>HTML, CSS, JavaScript — без фреймворков</dd></div>
+          <div><dt>Данные</dt><dd>localStorage вашего браузера</dd></div>
+          <div><dt>Поддержка</dt><dd><a href="tel:+77075694486" style="text-decoration:underline">+7 707 569 4486</a></dd></div>
+          <div><dt>Почта</dt><dd><a href="mailto:stydyscorekzz@gmail.com" style="text-decoration:underline">stydyscorekzz@gmail.com</a></dd></div>
+        </dl>
+      </div>
+      <footer class="modal__foot">
+        <a class="btn btn--secondary" href="#" data-gh="repo" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>GitHub</a>
+        <button class="btn btn--primary" type="button" data-close-modal>Закрыть</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
+
+  <template id="tpl-gpa-row">
+    <li class="row" data-row>
+      <div class="field row__name">
+        <span class="row-label" aria-hidden="true">Предмет</span>
+        <input class="input" type="text" data-field="name" aria-label="Название предмета" placeholder="Например, Математика" maxlength="60" autocomplete="off">
+        <p class="field-msg"></p>
+      </div>
+      <div class="field row__score">
+        <span class="row-label" aria-hidden="true">Балл</span>
+        <input class="input" type="text" inputmode="decimal" data-field="score" aria-label="Балл" placeholder="0" autocomplete="off">
+        <select class="select" data-field="grade" aria-label="Оценка ECTS" hidden></select>
+        <p class="field-msg"></p>
+      </div>
+      <div class="field row__credits">
+        <span class="row-label" aria-hidden="true">Кредиты</span>
+        <input class="input" type="text" inputmode="decimal" data-field="credits" aria-label="Кредиты" placeholder="0" autocomplete="off">
+        <p class="field-msg"></p>
+      </div>
+      <button class="icon-btn icon-btn--danger row__remove" type="button" data-action="remove" aria-label="Удалить строку"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg></button>
+    </li>
+  </template>
+
+  <template id="tpl-pct-row">
+    <li class="row" data-row>
+      <div class="field row__name">
+        <span class="row-label" aria-hidden="true">Задание</span>
+        <input class="input" type="text" data-field="name" aria-label="Название задания" placeholder="Например, Контрольная 1" maxlength="60" autocomplete="off">
+        <p class="field-msg"></p>
+      </div>
+      <div class="field row__earned">
+        <span class="row-label" aria-hidden="true">Набрано</span>
+        <input class="input" type="text" inputmode="decimal" data-field="earned" aria-label="Набрано баллов" placeholder="0" autocomplete="off">
+        <p class="field-msg"></p>
+      </div>
+      <div class="field row__max">
+        <span class="row-label" aria-hidden="true">Максимум</span>
+        <input class="input" type="text" inputmode="decimal" data-field="max" aria-label="Максимум баллов" placeholder="100" autocomplete="off">
+        <p class="field-msg"></p>
+      </div>
+      <div class="field row__result">
+        <span class="row-label" aria-hidden="true">Итог</span>
+        <output class="row__out" data-field="out" data-tone="neutral" aria-label="Процент по заданию">—</output>
+        <p class="field-msg"></p>
+      </div>
+      <button class="icon-btn icon-btn--danger row__remove" type="button" data-action="remove" aria-label="Удалить строку"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg></button>
+    </li>
+  </template>
+
+  <script src="js/gpa.js" defer></script>
+  <script src="js/percentages.js" defer></script>
+  <script src="js/rk.js" defer></script>
+  <script src="js/final.js" defer></script>
+  <script src="js/storage.js" defer></script>
+  <script src="js/ui.js" defer></script>
+  <script src="js/main.js" defer></script>
+</body>
+</html>ы
